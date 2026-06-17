@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2026 북중미 월드컵 응원 프로젝트 학습지</title>
+    <title>2026 북중미 월드컵 프로젝트 학습지</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         body {
@@ -87,6 +87,57 @@
             border-left: 5px solid #e74c3c;
             padding-left: 10px;
         }
+        
+        /* 유니폼 디자인 영역 커스텀 스타일 */
+        .uniform-designer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 20px;
+            background-color: #f8f9f9;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .design-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        .design-controls label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .design-controls input[type="color"] {
+            width: 40px;
+            height: 30px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 0;
+        }
+        .design-controls input[type="text"], .design-controls input[type="number"] {
+            padding: 5px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            width: 100px;
+            text-align: center;
+        }
+        .jersey-preview-box {
+            width: 220px;
+            height: 260px;
+            background-color: #ffffff;
+            border: 2px solid #eaeded;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
         /* 퀴즈 스타일 */
         .quiz-item {
             margin-bottom: 20px;
@@ -129,47 +180,6 @@
             border: 2px solid #bdc3c7;
             border-radius: 10px;
             margin-top: 8px;
-        }
-        /* 캐릭터 아바타 영역 수정한 핵심 파트 */
-        .avatar-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-        }
-        .avatar-canvas-wrapper {
-            position: relative;
-            width: 220px;
-            height: 250px;
-            border: 2px dashed #bdc3c7;
-            border-radius: 12px;
-            overflow: hidden;
-            background-color: #f8f9f9;
-        }
-        /* 유니폼의 위치를 bottom 대신 top 고정 픽셀로 강제 지정하여 이탈 방지 */
-        .uniform-bg {
-            position: absolute;
-            top: 100px; 
-            left: 10px;
-            width: 200px;
-            height: 150px;
-            z-index: 2;
-            pointer-events: none;
-        }
-        /* 업로드된 얼굴 이미지 초기 위치 설정 */
-        #user-face {
-            position: absolute;
-            top: 15px;
-            left: 60px;
-            width: 100px;
-            cursor: move;
-            z-index: 1;
-        }
-        .avatar-controls {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            font-size: 13px;
         }
         textarea {
             width: 100%;
@@ -215,7 +225,7 @@
             font-size: 24px;
             font-weight: bold;
             text-align: center;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, -1px 1px 0 #000;
             word-break: break-all;
             line-height: 1.4;
             z-index: 1;
@@ -233,29 +243,31 @@
         <div class="header">
             <h1>⚽ 2026 북중미 월드컵 프로젝트 학습지</h1>
             <div class="student-info">
-                학년 반 이름: <input type="text" placeholder="(이름 입력)">
+                학년 반 이름: <input type="text" id="student-name-input" oninput="syncJerseyName(this.value)" placeholder="(이름 입력)">
             </div>
         </div>
 
         <div class="section">
-            <div class="section-title">🏃 [활동 1] 나만의 월드컵 국가대표 캐릭터 만들기</div>
-            <div class="avatar-container">
-                <div class="avatar-controls">
-                    <input type="file" id="image-loader" accept="image/*" onchange="handleImage(event)">
-                    <label>크기 조절: <input type="range" id="size-slider" min="50" max="300" value="100" oninput="resizeFace(this.value)"></label>
+            <div class="section-title">👕 [활동 1] 나만의 국가대표 유니폼 뒷모습 디자인하기</div>
+            <div class="uniform-designer">
+                <div class="design-controls">
+                    <label>👕 상의 색상 선택: <input type="color" id="shirt-color" value="#e74c3c" onchange="updateUniform()"></label>
+                    <label>🩳 하의 색상 선택: <input type="color" id="pants-color" value="#1f618d" onchange="updateUniform()"></label>
+                    <label>🎨 글씨 색상 선택: <input type="color" id="text-color" value="#ffffff" onchange="updateUniform()"></label>
+                    <label>🔢 유니폼 등번호: <input type="number" id="back-number" min="1" max="99" value="7" oninput="updateUniform()"></label>
+                    <p style="margin: 5px 0 0 0; font-size: 11px; color:#7f8c8d; font-weight: normal;">* 상단 우측에 이름을 적으면 유니폼에도 이름이 자동으로 새겨집니다!</p>
                 </div>
-                <p style="margin:0; font-size:12px; color:#7f8c8d;">* 사진을 넣은 후 마우스나 손가락으로 드래그하여 얼굴 위치를 유니폼에 맞춰보세요!</p>
                 
-                <div class="avatar-canvas-wrapper" id="avatar-area">
-                    <img id="user-face" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="얼굴">
-                    
-                    <svg class="uniform-bg" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M35 25 L50 35 L65 25 L85 35 L80 80 L20 80 L15 35 Z" fill="#e74c3c"/>
-                        <polygon points="40,25 50,37 60,25 50,28" fill="#1f618d" />
-                        <path d="M15 35 L5 55 L15 60 L22 45" fill="#e74c3c"/>
-                        <path d="M85 35 L95 55 L85 60 L78 45" fill="#e74c3c"/>
-                        <circle cx="35" cy="45" r="5" fill="#1f618d"/>
-                        <circle cx="35" cy="45" r="3" fill="#ffffff"/>
+                <div class="jersey-preview-box">
+                    <svg id="jersey-svg" width="200" height="220" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+                        <path id="svg-shirt" d="M30 10 L50 22 L70 10 L88 22 L82 65 L18 65 L12 22 Z" fill="#e74c3c" stroke="#bdc3c7" stroke-width="1" stroke-linejoin="round"/>
+                        <path d="M12 22 L18 25 L15 35 L9 32 Z" fill="#ffffff" opacity="0.3"/>
+                        <path d="M88 22 L82 25 L85 35 L91 32 Z" fill="#ffffff" opacity="0.3"/>
+                        
+                        <path id="svg-pants" d="M18 65 L82 65 L84 90 L52 90 L50 77 L48 90 L16 90 Z" fill="#1f618d" stroke="#bdc3c7" stroke-width="1" stroke-linejoin="round"/>
+                        <rect x="18" y="65" width="64" height="3" fill="#2c3e50" opacity="0.2"/> <text id="svg-name" x="50" y="34" font-family="'Malgun Gothic', sans-serif" font-size="7" font-weight="bold" fill="#ffffff" text-anchor="middle">국가대표</text>
+                        
+                        <text id="svg-number" x="50" y="56" font-family="Impact, Arial Black, sans-serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
                     </svg>
                 </div>
             </div>
@@ -331,6 +343,32 @@
     </div>
 
     <script>
+        // 유니폼 색상 업데이트 함수
+        function updateUniform() {
+            const shirtColor = document.getElementById('shirt-color').value;
+            const pantsColor = document.getElementById('pants-color').value;
+            const textColor = document.getElementById('text-color').value;
+            const backNumber = document.getElementById('back-number').value;
+
+            document.getElementById('svg-shirt').setAttribute('fill', shirtColor);
+            document.getElementById('svg-pants').setAttribute('fill', pantsColor);
+            
+            document.getElementById('svg-name').setAttribute('fill', textColor);
+            document.getElementById('svg-number').setAttribute('fill', textColor);
+            
+            document.getElementById('svg-number').textContent = backNumber;
+        }
+
+        // 이름 입력 시 유니폼 마킹 실시간 동기화
+        function syncJerseyName(name) {
+            const svgName = document.getElementById('svg-name');
+            if(name.trim() === "") {
+                svgName.textContent = "국가대표";
+            } else {
+                svgName.textContent = name;
+            }
+        }
+
         // 현수막 텍스트 동기화
         function updateBanner(text) {
             const display = document.getElementById('banner-display');
@@ -341,84 +379,10 @@
             }
         }
 
-        // 이미지 파일 처리
-        function handleImage(e){
-            var reader = new FileReader();
-            reader.onload = function(event){
-                var img = document.getElementById('user-face');
-                img.src = event.target.result;
-                // 사진 새로 업로드 시 위치 리셋 처리로 오작동 방지
-                img.style.left = '60px';
-                img.style.top = '15px';
-                xOffset = 60;
-                yOffset = 15;
-            }
-            reader.readAsDataURL(e.target.files[0]);
-        }
+        // 초기 기본 이름 세팅
+        syncJerseyName("");
 
-        function resizeFace(val) {
-            document.getElementById('user-face').style.width = val + 'px';
-        }
-
-        // 드래그 로직 수정 (고정 픽셀 기반 렌더링 최적화)
-        const dragItem = document.querySelector("#user-face");
-        const container = document.querySelector("#avatar-area");
-
-        let active = false;
-        let currentX;
-        let currentY;
-        let initialX;
-        let initialY;
-        let xOffset = 60;
-        let yOffset = 15;
-
-        container.addEventListener("touchstart", dragStart, false);
-        container.addEventListener("touchend", dragEnd, false);
-        container.addEventListener("touchmove", drag, false);
-
-        container.addEventListener("mousedown", dragStart, false);
-        container.addEventListener("mouseup", dragEnd, false);
-        container.addEventListener("mousemove", drag, false);
-
-        function dragStart(e) {
-            if (e.type === "touchstart") {
-                initialX = e.touches[0].clientX - xOffset;
-                initialY = e.touches[0].clientY - yOffset;
-            } else {
-                initialX = e.clientX - xOffset;
-                initialY = e.clientY - yOffset;
-            }
-            if (e.target === dragItem) { active = true; }
-        }
-
-        function dragEnd(e) {
-            initialX = currentX;
-            initialY = currentY;
-            active = false;
-        }
-
-        function drag(e) {
-            if (active) {
-                e.preventDefault();
-                if (e.type === "touchmove") {
-                    currentX = e.touches[0].clientX - initialX;
-                    currentY = e.touches[0].clientY - initialY;
-                } else {
-                    currentX = e.clientX - initialX;
-                    currentY = e.clientY - initialY;
-                }
-                xOffset = currentX;
-                yOffset = currentY;
-                setTranslate(currentX, currentY, dragItem);
-            }
-        }
-
-        function setTranslate(xPos, yPos, el) {
-            el.style.left = xPos + "px";
-            el.style.top = yPos + "px";
-        }
-
-        // html2canvas 옵션 세밀화 (절대 좌표 엇갈림 방지)
+        // html2canvas 저장 함수
         function saveAsImage() {
             const sheet = document.getElementById('activity-sheet');
             html2canvas(sheet, {
@@ -426,7 +390,7 @@
                 backgroundColor: "#ffffff",
                 useCORS: true,
                 logging: false,
-                windowWidth: 800 // 넓이를 강제 고정하여 미디어쿼리나 가로폭 축소로 인한 깨짐 완전 차단
+                windowWidth: 800
             }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = '월드컵_프로젝트_학습활동지.png';
